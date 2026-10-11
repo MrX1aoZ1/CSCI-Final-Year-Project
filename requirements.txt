@@ -1,0 +1,9 @@
+# Dependencies for mnw.py and round_robin.py.
+#
+# Both programs use only the Python standard library, so nothing
+# needs to be installed with pip:
+#
+#   mnw.py           sys, time
+#   round_robin.py   random, sys
+#
+# Python 3.7 or newer is required.
