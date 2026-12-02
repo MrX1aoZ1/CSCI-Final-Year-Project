@@ -34,3 +34,6 @@ htmlcov/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Report drafts and notes
+Paper work/
