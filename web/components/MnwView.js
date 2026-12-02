@@ -165,7 +165,7 @@ function MnwBoard() {
   const status = officialError
       ? officialError
       : !solved
-        ? `mnw.cpp is computing the rule's answer. If the exact search takes more than ${EXACT_LIMIT_MS / 1000} seconds, the page switches to an approximation. Dragging an item only changes the allocation on screen and does not rerun the search.`
+        ? `The page runs mnw.cpp. If that program cannot be started, it runs in this browser instead. If the exact search takes more than ${EXACT_LIMIT_MS / 1000} seconds, the page switches to an approximation. Dragging an item only changes the allocation on screen and does not rerun the search.`
         : describeCommitted({
             names,
             items,
