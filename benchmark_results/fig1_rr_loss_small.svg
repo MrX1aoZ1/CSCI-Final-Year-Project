@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="400" fill="white"/>
+<text x="70" y="28" font-size="15" font-weight="bold">Loss against exact MNW (4x8, mean over picking orders)</text>
+<line x1="70" y1="340.0" x2="440" y2="340.0" stroke="#ddd"/>
+<text x="62" y="344.0" text-anchor="end">0%</text>
+<line x1="70" y1="282.0" x2="440" y2="282.0" stroke="#ddd"/>
+<text x="62" y="286.0" text-anchor="end">6%</text>
+<line x1="70" y1="224.0" x2="440" y2="224.0" stroke="#ddd"/>
+<text x="62" y="228.0" text-anchor="end">12%</text>
+<line x1="70" y1="166.0" x2="440" y2="166.0" stroke="#ddd"/>
+<text x="62" y="170.0" text-anchor="end">18%</text>
+<line x1="70" y1="108.0" x2="440" y2="108.0" stroke="#ddd"/>
+<text x="62" y="112.0" text-anchor="end">24%</text>
+<line x1="70" y1="50.0" x2="440" y2="50.0" stroke="#ddd"/>
+<text x="62" y="54.0" text-anchor="end">30%</text>
+<line x1="70" y1="50" x2="70" y2="340" stroke="#333"/>
+<line x1="70" y1="340" x2="440" y2="340" stroke="#333"/>
+<text x="116.2" y="360" text-anchor="middle">flat</text>
+<text x="208.8" y="360" text-anchor="middle">mild</text>
+<text x="301.2" y="360" text-anchor="middle">concentrated</text>
+<text x="393.8" y="360" text-anchor="middle">very concentrated</text>
+<text x="255.0" y="385" text-anchor="middle">spread of each person's scores</text>
+<text transform="translate(18,195.0) rotate(-90)" text-anchor="middle">below best geometric mean</text>
+<polyline points="116.2,309.4 208.8,282.9 301.2,245.4 393.8,223.9" fill="none" stroke="#1f77b4" stroke-width="2.5"/>
+<circle cx="116.2" cy="309.4" r="4" fill="#1f77b4"/>
+<circle cx="208.8" cy="282.9" r="4" fill="#1f77b4"/>
+<circle cx="301.2" cy="245.4" r="4" fill="#1f77b4"/>
+<circle cx="393.8" cy="223.9" r="4" fill="#1f77b4"/>
+<line x1="455" y1="60" x2="480" y2="60" stroke="#1f77b4" stroke-width="2.5"/>
+<text x="486" y="64">RR, little agreement</text>
+<polyline points="116.2,298.9 208.8,248.4 301.2,180.7 393.8,133.4" fill="none" stroke="#d62728" stroke-width="2.5"/>
+<circle cx="116.2" cy="298.9" r="4" fill="#d62728"/>
+<circle cx="208.8" cy="248.4" r="4" fill="#d62728"/>
+<circle cx="301.2" cy="180.7" r="4" fill="#d62728"/>
+<circle cx="393.8" cy="133.4" r="4" fill="#d62728"/>
+<line x1="455" y1="82" x2="480" y2="82" stroke="#d62728" stroke-width="2.5"/>
+<text x="486" y="86">RR, partial agreement</text>
+<polyline points="116.2,293.5 208.8,245.2 301.2,150.0 393.8,63.2" fill="none" stroke="#2ca02c" stroke-width="2.5"/>
+<circle cx="116.2" cy="293.5" r="4" fill="#2ca02c"/>
+<circle cx="208.8" cy="245.2" r="4" fill="#2ca02c"/>
+<circle cx="301.2" cy="150.0" r="4" fill="#2ca02c"/>
+<circle cx="393.8" cy="63.2" r="4" fill="#2ca02c"/>
+<line x1="455" y1="104" x2="480" y2="104" stroke="#2ca02c" stroke-width="2.5"/>
+<text x="486" y="108">RR, strong agreement</text>
+<polyline points="116.2,328.2 208.8,299.0 301.2,246.3 393.8,222.7" fill="none" stroke="#9467bd" stroke-width="2.5"/>
+<circle cx="116.2" cy="328.2" r="4" fill="#9467bd"/>
+<circle cx="208.8" cy="299.0" r="4" fill="#9467bd"/>
+<circle cx="301.2" cy="246.3" r="4" fill="#9467bd"/>
+<circle cx="393.8" cy="222.7" r="4" fill="#9467bd"/>
+<line x1="455" y1="126" x2="480" y2="126" stroke="#9467bd" stroke-width="2.5"/>
+<text x="486" y="130">RR, identical rankings</text>
+<polyline points="116.2,321.7 208.8,320.4 301.2,324.8 393.8,312.6" fill="none" stroke="#ff7f0e" stroke-width="2.5" stroke-dasharray="6,4"/>
+<circle cx="116.2" cy="321.7" r="4" fill="#ff7f0e"/>
+<circle cx="208.8" cy="320.4" r="4" fill="#ff7f0e"/>
+<circle cx="301.2" cy="324.8" r="4" fill="#ff7f0e"/>
+<circle cx="393.8" cy="312.6" r="4" fill="#ff7f0e"/>
+<line x1="455" y1="148" x2="480" y2="148" stroke="#ff7f0e" stroke-width="2.5" stroke-dasharray="6,4"/>
+<text x="486" y="152">Approx. MNW, all</text>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="400" fill="white"/>
+<text x="70" y="28" font-size="15" font-weight="bold">Approx. MNW against round-robin</text>
+<line x1="70" y1="340.0" x2="440" y2="340.0" stroke="#ddd"/>
+<text x="62" y="344.0" text-anchor="end">0%</text>
+<line x1="70" y1="282.0" x2="440" y2="282.0" stroke="#ddd"/>
+<text x="62" y="286.0" text-anchor="end">10%</text>
+<line x1="70" y1="224.0" x2="440" y2="224.0" stroke="#ddd"/>
+<text x="62" y="228.0" text-anchor="end">20%</text>
+<line x1="70" y1="166.0" x2="440" y2="166.0" stroke="#ddd"/>
+<text x="62" y="170.0" text-anchor="end">30%</text>
+<line x1="70" y1="108.0" x2="440" y2="108.0" stroke="#ddd"/>
+<text x="62" y="112.0" text-anchor="end">40%</text>
+<line x1="70" y1="50.0" x2="440" y2="50.0" stroke="#ddd"/>
+<text x="62" y="54.0" text-anchor="end">50%</text>
+<line x1="70" y1="50" x2="70" y2="340" stroke="#333"/>
+<line x1="70" y1="340" x2="440" y2="340" stroke="#333"/>
+<text x="116.2" y="360" text-anchor="middle">flat</text>
+<text x="208.8" y="360" text-anchor="middle">mild</text>
+<text x="301.2" y="360" text-anchor="middle">concentrated</text>
+<text x="393.8" y="360" text-anchor="middle">very concentrated</text>
+<text x="255.0" y="385" text-anchor="middle">spread of each person's scores</text>
+<text transform="translate(18,195.0) rotate(-90)" text-anchor="middle">share of instances or welfare gain</text>
+<polyline points="116.2,329.7 208.8,301.5 301.2,268.5 393.8,218.5" fill="none" stroke="#1f77b4" stroke-width="2.5"/>
+<circle cx="116.2" cy="329.7" r="4" fill="#1f77b4"/>
+<circle cx="208.8" cy="301.5" r="4" fill="#1f77b4"/>
+<circle cx="301.2" cy="268.5" r="4" fill="#1f77b4"/>
+<circle cx="393.8" cy="218.5" r="4" fill="#1f77b4"/>
+<line x1="455" y1="60" x2="480" y2="60" stroke="#1f77b4" stroke-width="2.5"/>
+<text x="486" y="64">gain over RR, 6x12</text>
+<polyline points="116.2,307.8 208.8,274.8 301.2,198.1 393.8,139.9" fill="none" stroke="#d62728" stroke-width="2.5"/>
+<circle cx="116.2" cy="307.8" r="4" fill="#d62728"/>
+<circle cx="208.8" cy="274.8" r="4" fill="#d62728"/>
+<circle cx="301.2" cy="198.1" r="4" fill="#d62728"/>
+<circle cx="393.8" cy="139.9" r="4" fill="#d62728"/>
+<line x1="455" y1="82" x2="480" y2="82" stroke="#d62728" stroke-width="2.5"/>
+<text x="486" y="86">gain over RR, 8x12</text>
+<polyline points="116.2,93.2 208.8,292.5 301.2,340.0 393.8,328.6" fill="none" stroke="#2ca02c" stroke-width="2.5" stroke-dasharray="6,4"/>
+<circle cx="116.2" cy="93.2" r="4" fill="#2ca02c"/>
+<circle cx="208.8" cy="292.5" r="4" fill="#2ca02c"/>
+<circle cx="301.2" cy="340.0" r="4" fill="#2ca02c"/>
+<circle cx="393.8" cy="328.6" r="4" fill="#2ca02c"/>
+<line x1="455" y1="104" x2="480" y2="104" stroke="#2ca02c" stroke-width="2.5" stroke-dasharray="6,4"/>
+<text x="486" y="108">not EF1, 6x12</text>
+<polyline points="116.2,243.3 208.8,277.9 301.2,327.9 393.8,340.0" fill="none" stroke="#9467bd" stroke-width="2.5" stroke-dasharray="6,4"/>
+<circle cx="116.2" cy="243.3" r="4" fill="#9467bd"/>
+<circle cx="208.8" cy="277.9" r="4" fill="#9467bd"/>
+<circle cx="301.2" cy="327.9" r="4" fill="#9467bd"/>
+<circle cx="393.8" cy="340.0" r="4" fill="#9467bd"/>
+<line x1="455" y1="126" x2="480" y2="126" stroke="#9467bd" stroke-width="2.5" stroke-dasharray="6,4"/>
+<text x="486" y="130">not EF1, 8x12</text>
+</svg>

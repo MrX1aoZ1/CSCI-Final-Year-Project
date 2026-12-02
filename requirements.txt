@@ -1,9 +1,17 @@
-# Dependencies for mnw.py and round_robin.py.
+# Dependencies for mnw.py, round_robin.py, and fairness.py.
 #
-# Both programs use only the Python standard library, so nothing
+# The programs use only the Python standard library, so nothing
 # needs to be installed with pip:
 #
 #   mnw.py           sys, time
+#   mnw_verify.py    argparse, json, os, random, shutil, subprocess, sys, tempfile, time, pathlib
+#                    (imports mnw.py and fairness.py)
 #   round_robin.py   random, sys
+#   nsw_approx.py    collections, fractions, json, math, sys, time
+#                    (imports mnw.py for input and fairness.py for checks)
+#   benchmark.py     argparse, concurrent.futures, csv, itertools, math, os, pathlib,
+#                    random, statistics, subprocess, sys, time
+#                    (imports fairness.py, mnw.py, and nsw_approx.py)
+#   fairness.py      (no imports; used by the programs above)
 #
 # Python 3.7 or newer is required.

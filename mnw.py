@@ -9,10 +9,15 @@ every allocation gives somebody zero.
 The C++ program in mnw.cpp implements the same search order, tie break, and
 pruning bound. --benchmark runs a shared instance twice: once without pruning
 and once with it.
+
+After the search, fairness.py checks EF and EF1 on the allocation. Instances
+with at most 5,000,000 allocations are also checked for Pareto optimality.
 """
 
 import sys
 import time
+
+from fairness import print_fairness
 
 
 U64_MAX = (1 << 64) - 1
@@ -269,7 +274,9 @@ def timed_search(valuations, prune):
     return solver.outcome(), elapsed_ms
 
 
-def print_result(users, items, outcome, elapsed_ms, title):
+def print_result(
+    users, items, valuations, outcome, elapsed_ms, title, check_pareto, skip_reason=None
+):
     print(f"\n===== {title} =====")
     bundles = [[] for _ in users]
     for item, user in enumerate(outcome["assignment"]):
@@ -288,8 +295,16 @@ def print_result(users, items, outcome, elapsed_ms, title):
     print(f"Nash product: {outcome['product']}")
     print(f"Nodes visited: {outcome['nodes']}")
     print(f"Time: {elapsed_ms:.3f} ms")
+    print_fairness(
+        users,
+        items,
+        valuations,
+        outcome["assignment"],
+        check_pareto=check_pareto,
+        skip_reason=skip_reason,
+    )
     print(
-        "For non-negative additive valuations, this allocation is EF1 and Pareto optimal."
+        "For non-negative additive valuations, every MNW allocation is EF1 and Pareto optimal."
     )
 
 
@@ -307,9 +322,31 @@ def run_benchmark():
     valuations = benchmark_valuations()
     print_benchmark_instance(users, valuations)
     full, full_ms = timed_search(valuations, prune=False)
-    print_result(users, items, full, full_ms, "Benchmark: full enumeration")
+    print_result(
+        users,
+        items,
+        valuations,
+        full,
+        full_ms,
+        "Benchmark: full enumeration",
+        check_pareto=True,
+    )
     pruned, pruned_ms = timed_search(valuations, prune=True)
-    print_result(users, items, pruned, pruned_ms, "Benchmark: with pruning")
+    same_allocation = full["assignment"] == pruned["assignment"]
+    print_result(
+        users,
+        items,
+        valuations,
+        pruned,
+        pruned_ms,
+        "Benchmark: with pruning",
+        check_pareto=not same_allocation,
+        skip_reason=(
+            "The full enumeration already checked Pareto optimality for this allocation."
+            if same_allocation
+            else None
+        ),
+    )
 
 
 def main():
@@ -323,10 +360,23 @@ def main():
     items = read_items()
     print_item_list(items)
     valuations = read_valuations(users, items)
-    if allocation_is_large(len(users), len(items)):
+    large = allocation_is_large(len(users), len(items))
+    if large:
         print("This instance is large. The search may take a long time.")
+        print("Pareto optimality will not be checked by enumerating allocations.")
     outcome, elapsed_ms = timed_search(valuations, prune=True)
-    print_result(users, items, outcome, elapsed_ms, "MNW allocation")
+    print_result(
+        users,
+        items,
+        valuations,
+        outcome,
+        elapsed_ms,
+        "MNW allocation",
+        check_pareto=not large,
+        skip_reason=(
+            "This instance has more than 5000000 allocations." if large else None
+        ),
+    )
 
 
 if __name__ == "__main__":

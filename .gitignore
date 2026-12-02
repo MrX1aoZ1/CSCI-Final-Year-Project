@@ -37,3 +37,6 @@ Thumbs.db
 
 # Report drafts and notes
 Paper work/
+
+# Next.js build output
+.next*

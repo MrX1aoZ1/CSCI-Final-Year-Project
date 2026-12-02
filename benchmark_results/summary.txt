@@ -1,0 +1,50 @@
+== Small instances, 3x6: loss against exact MNW (geometric mean of utilities) ==
+spread                  n   RR mean  RR worst   RR best    RR PO   approx  approx EF1
+flat                  276      3.4%      6.5%      0.8%      94%     1.8%         81%
+mild                  312      6.8%     11.4%      2.9%      89%     1.5%         96%
+concentrated          274     12.5%     20.9%      5.2%      85%     1.5%        100%
+very concentrated     138     14.7%     23.0%      7.1%      80%     2.8%         99%
+
+RR mean loss by spread (rows) and agreement (columns), 3x6:
+                          little agreement     partial agreement      strong agreement    identical rankings
+flat                           3.1% (n=88)           3.7% (n=63)           4.6% (n=85)           0.9% (n=40)
+mild                           5.1% (n=93)           8.4% (n=71)           9.5% (n=70)           4.9% (n=78)
+concentrated                   8.8% (n=82)          12.6% (n=66)          18.8% (n=68)          10.2% (n=58)
+very concentrated             10.2% (n=48)          18.2% (n=19)          27.7% (n=24)          11.4% (n=47)
+
+== Small instances, 4x8: loss against exact MNW (geometric mean of utilities) ==
+spread                  n   RR mean  RR worst   RR best    RR PO   approx  approx EF1
+flat                  256      3.5%      7.5%      0.8%        -     1.9%         73%
+mild                  290      7.1%     13.1%      2.4%        -     2.0%         93%
+concentrated          257     13.5%     23.2%      5.3%        -     1.6%         99%
+very concentrated     197     17.0%     28.3%      7.2%        -     2.8%         99%
+
+RR mean loss by spread (rows) and agreement (columns), 4x8:
+                          little agreement     partial agreement      strong agreement    identical rankings
+flat                           3.2% (n=85)           4.2% (n=56)           4.8% (n=72)           1.2% (n=43)
+mild                          5.9% (n=107)           9.5% (n=55)           9.8% (n=65)           4.2% (n=63)
+concentrated                   9.8% (n=96)          16.5% (n=54)          19.7% (n=60)           9.7% (n=47)
+very concentrated             12.0% (n=69)          21.4% (n=33)          28.6% (n=40)          12.1% (n=55)
+
+== Large instances, 6x12: approximation against round-robin over every picking order ==
+spread                  n  gain mean  vs best RR  vs worst RR  beats RR  approx EF1
+flat                   47       1.8%       -1.3%         7.1%       64%         57%
+mild                   61       6.6%        0.6%        16.7%       84%         92%
+concentrated           41      12.3%        2.3%        30.7%       94%        100%
+very concentrated      51      21.0%        4.7%        51.8%       99%         98%
+market cleared on 100% of instances
+
+== Large instances, 8x12: approximation against round-robin over every picking order ==
+spread                  n  gain mean  vs best RR  vs worst RR  beats RR  approx EF1
+flat                   48       5.6%        1.2%        13.5%       97%         83%
+mild                   56      11.2%        2.3%        27.5%       98%         89%
+concentrated           48      24.5%        5.2%        66.2%      100%         98%
+very concentrated      48      34.5%        7.2%        97.8%      100%        100%
+market cleared on 100% of instances
+
+== Exact MNW (mnw.exe) against the 7-second limit ==
+spread                            6x12              8x10              8x12
+flat                   12/13 timed out   14/14 timed out   11/11 timed out
+mild                    6/19 timed out    8/19 timed out   18/18 timed out
+concentrated            4/12 timed out    4/13 timed out   11/13 timed out
+very concentrated       5/16 timed out    5/14 timed out   11/18 timed out

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="400" fill="white"/>
+<text x="70" y="28" font-size="15" font-weight="bold">Exact MNW runs over 7 seconds</text>
+<line x1="70" y1="340.0" x2="440" y2="340.0" stroke="#ddd"/>
+<text x="62" y="344.0" text-anchor="end">0%</text>
+<line x1="70" y1="282.0" x2="440" y2="282.0" stroke="#ddd"/>
+<text x="62" y="286.0" text-anchor="end">20%</text>
+<line x1="70" y1="224.0" x2="440" y2="224.0" stroke="#ddd"/>
+<text x="62" y="228.0" text-anchor="end">40%</text>
+<line x1="70" y1="166.0" x2="440" y2="166.0" stroke="#ddd"/>
+<text x="62" y="170.0" text-anchor="end">60%</text>
+<line x1="70" y1="108.0" x2="440" y2="108.0" stroke="#ddd"/>
+<text x="62" y="112.0" text-anchor="end">80%</text>
+<line x1="70" y1="50.0" x2="440" y2="50.0" stroke="#ddd"/>
+<text x="62" y="54.0" text-anchor="end">100%</text>
+<line x1="70" y1="50" x2="70" y2="340" stroke="#333"/>
+<line x1="70" y1="340" x2="440" y2="340" stroke="#333"/>
+<text x="116.2" y="360" text-anchor="middle">flat</text>
+<text x="208.8" y="360" text-anchor="middle">mild</text>
+<text x="301.2" y="360" text-anchor="middle">concentrated</text>
+<text x="393.8" y="360" text-anchor="middle">very concentrated</text>
+<text x="255.0" y="385" text-anchor="middle">spread of each person's scores</text>
+<text transform="translate(18,195.0) rotate(-90)" text-anchor="middle">share of instances</text>
+<polyline points="116.2,72.3 208.8,248.4 301.2,243.3 393.8,249.4" fill="none" stroke="#1f77b4" stroke-width="2.5"/>
+<circle cx="116.2" cy="72.3" r="4" fill="#1f77b4"/>
+<circle cx="208.8" cy="248.4" r="4" fill="#1f77b4"/>
+<circle cx="301.2" cy="243.3" r="4" fill="#1f77b4"/>
+<circle cx="393.8" cy="249.4" r="4" fill="#1f77b4"/>
+<line x1="455" y1="60" x2="480" y2="60" stroke="#1f77b4" stroke-width="2.5"/>
+<text x="486" y="64">6x12</text>
+<polyline points="116.2,50.0 208.8,217.9 301.2,250.8 393.8,236.4" fill="none" stroke="#d62728" stroke-width="2.5"/>
+<circle cx="116.2" cy="50.0" r="4" fill="#d62728"/>
+<circle cx="208.8" cy="217.9" r="4" fill="#d62728"/>
+<circle cx="301.2" cy="250.8" r="4" fill="#d62728"/>
+<circle cx="393.8" cy="236.4" r="4" fill="#d62728"/>
+<line x1="455" y1="82" x2="480" y2="82" stroke="#d62728" stroke-width="2.5"/>
+<text x="486" y="86">8x10</text>
+<polyline points="116.2,50.0 208.8,50.0 301.2,94.6 393.8,162.8" fill="none" stroke="#2ca02c" stroke-width="2.5"/>
+<circle cx="116.2" cy="50.0" r="4" fill="#2ca02c"/>
+<circle cx="208.8" cy="50.0" r="4" fill="#2ca02c"/>
+<circle cx="301.2" cy="94.6" r="4" fill="#2ca02c"/>
+<circle cx="393.8" cy="162.8" r="4" fill="#2ca02c"/>
+<line x1="455" y1="104" x2="480" y2="104" stroke="#2ca02c" stroke-width="2.5"/>
+<text x="486" y="108">8x12</text>
+</svg>

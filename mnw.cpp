@@ -6,14 +6,18 @@
 // ordering matches the geometric mean in the MNW rule, including the case where
 // every allocation gives somebody zero.
 //
-// mnw.py implements the same search order, tie break, and pruning bound.
-// --benchmark runs the shared instance twice: once without pruning and once
-// with it. Compile with: g++ -O3 -std=c++17 -o mnw.exe mnw.cpp
+// mnw.py implements the same search order, tie break, pruning bound, and
+// fairness check. --benchmark runs the shared instance twice: once without
+// pruning and once with it. --batch reads "n m" and n rows of m integers,
+// then prints the greedy assignment, the pruned search, and, unless the
+// instance is large, the unpruned search. The interactive prompts are unchanged.
+// Compile with: g++ -O3 -std=c++17 -o mnw.exe mnw.cpp
 
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -223,6 +227,25 @@ NashKey nash_key(const std::vector<u128>& utilities) {
     return {count, product};
 }
 
+std::vector<int> greedy_assignment(const std::vector<std::vector<uint64_t>>& valuations) {
+    const int user_count = static_cast<int>(valuations.size());
+    const int item_count = valuations.empty() ? 0 : static_cast<int>(valuations[0].size());
+    std::vector<int> assignment(static_cast<std::size_t>(item_count), 0);
+    for (int item = 0; item < item_count; ++item) {
+        int best_user = 0;
+        uint64_t best_value = valuations[0][static_cast<std::size_t>(item)];
+        for (int user = 1; user < user_count; ++user) {
+            const uint64_t value = valuations[static_cast<std::size_t>(user)][static_cast<std::size_t>(item)];
+            if (value > best_value) {
+                best_value = value;
+                best_user = user;
+            }
+        }
+        assignment[static_cast<std::size_t>(item)] = best_user;
+    }
+    return assignment;
+}
+
 class Solver {
 public:
     Solver(const std::vector<std::vector<uint64_t>>& valuations, bool prune)
@@ -332,18 +355,7 @@ private:
     }
 
     void install_greedy() {
-        std::vector<int> assignment(static_cast<std::size_t>(m_), 0);
-        for (int item = 0; item < m_; ++item) {
-            int best_user = 0;
-            uint64_t best_value = v_[0][item];
-            for (int user = 1; user < n_; ++user) {
-                if (v_[user][item] > best_value) {
-                    best_value = v_[user][item];
-                    best_user = user;
-                }
-            }
-            assignment[item] = best_user;
-        }
+        const std::vector<int> assignment = greedy_assignment(v_);
         adopt_if_better(assignment, utilities_of(assignment));
     }
 
@@ -411,10 +423,221 @@ Outcome timed_search(const std::vector<std::vector<uint64_t>>& valuations, bool 
             std::chrono::duration<double, std::milli>(stop - start).count()};
 }
 
+u128 bundle_value(const std::vector<uint64_t>& row, const std::vector<int>& bundle) {
+    u128 sum = 0;
+    for (int item : bundle) {
+        sum += row[item];
+    }
+    return sum;
+}
+
+bool dominates(const std::vector<u128>& utility, const std::vector<u128>& target) {
+    bool weak = true;
+    bool strict = false;
+    for (std::size_t user = 0; user < utility.size(); ++user) {
+        if (utility[user] < target[user]) {
+            weak = false;
+        } else if (utility[user] > target[user]) {
+            strict = true;
+        }
+    }
+    return weak && strict;
+}
+
+struct ParetoResult {
+    bool checked = false;
+    bool optimal = false;
+    uint64_t compared = 0;
+    std::vector<int> assignment;
+    std::vector<u128> utilities;
+};
+
+ParetoResult search_pareto(const std::vector<std::vector<uint64_t>>& valuations,
+                           const std::vector<int>& assignment) {
+    const int user_count = static_cast<int>(valuations.size());
+    const int item_count = static_cast<int>(assignment.size());
+    std::vector<u128> target(user_count, 0);
+    for (int item = 0; item < item_count; ++item) {
+        target[assignment[item]] += valuations[assignment[item]][item];
+    }
+
+    std::vector<int> current(item_count, 0);
+    std::vector<u128> utility(user_count, 0);
+    for (int item = 0; item < item_count; ++item) {
+        utility[0] += valuations[0][item];
+    }
+
+    ParetoResult result;
+    result.checked = true;
+    uint64_t compared = 0;
+    while (true) {
+        ++compared;
+        if (dominates(utility, target)) {
+            result.optimal = false;
+            result.compared = compared;
+            result.assignment = current;
+            result.utilities = utility;
+            return result;
+        }
+        int index = 0;
+        while (index < item_count) {
+            const int previous = current[index];
+            utility[previous] -= valuations[previous][index];
+            const int next = previous + 1;
+            if (next < user_count) {
+                current[index] = next;
+                utility[next] += valuations[next][index];
+                break;
+            }
+            current[index] = 0;
+            utility[0] += valuations[0][index];
+            ++index;
+        }
+        if (index == item_count) {
+            result.optimal = true;
+            result.compared = compared;
+            return result;
+        }
+    }
+}
+
+void print_bundle_lines(const std::vector<std::string>& users,
+                        const std::vector<std::string>& items,
+                        const std::vector<int>& assignment,
+                        const std::vector<u128>& utilities) {
+    std::vector<std::vector<int>> bundles(users.size());
+    for (std::size_t item = 0; item < assignment.size(); ++item) {
+        bundles[assignment[item]].push_back(static_cast<int>(item));
+    }
+    for (std::size_t user = 0; user < users.size(); ++user) {
+        std::cout << users[user] << ": ";
+        if (bundles[user].empty()) {
+            std::cout << "none | utility ";
+            print_u128(std::cout, utilities[user]);
+            std::cout << '\n';
+            continue;
+        }
+        for (std::size_t index = 0; index < bundles[user].size(); ++index) {
+            if (index > 0) {
+                std::cout << ", ";
+            }
+            const int item = bundles[user][index];
+            std::cout << (item + 1) << ": " << items[item];
+        }
+        std::cout << " | utility ";
+        print_u128(std::cout, utilities[user]);
+        std::cout << '\n';
+    }
+}
+
+void print_fairness(const std::vector<std::string>& users,
+                    const std::vector<std::string>& items,
+                    const std::vector<std::vector<uint64_t>>& valuations,
+                    const std::vector<int>& assignment,
+                    bool check_pareto,
+                    const std::string& skip_reason) {
+    const int user_count = static_cast<int>(users.size());
+    std::vector<std::vector<int>> bundles(user_count);
+    for (std::size_t item = 0; item < assignment.size(); ++item) {
+        bundles[assignment[item]].push_back(static_cast<int>(item));
+    }
+
+    struct Envy {
+        int user;
+        int other;
+        u128 own;
+        u128 their;
+        int item;
+        u128 removed;
+        u128 rest;
+        bool cleared;
+    };
+    std::vector<Envy> envy;
+    for (int user = 0; user < user_count; ++user) {
+        const u128 own = bundle_value(valuations[user], bundles[user]);
+        for (int other = 0; other < user_count; ++other) {
+            if (other == user) {
+                continue;
+            }
+            const u128 their = bundle_value(valuations[user], bundles[other]);
+            if (their <= own) {
+                continue;
+            }
+            Envy record{user, other, own, their, -1, 0, their, false};
+            if (!bundles[other].empty()) {
+                int best = bundles[other][0];
+                for (int item : bundles[other]) {
+                    if (valuations[user][item] > valuations[user][best] ||
+                        (valuations[user][item] == valuations[user][best] && item < best)) {
+                        best = item;
+                    }
+                }
+                record.item = best;
+                record.removed = valuations[user][best];
+                record.rest = their - record.removed;
+                record.cleared = record.rest <= own;
+            }
+            envy.push_back(record);
+        }
+    }
+
+    std::cout << "\n===== Fairness check =====\n";
+    std::cout << "EF: each user values their own bundle at least as highly as every other bundle.\n";
+    std::cout << "EF1: for every envious pair, removing the most valued item in the other bundle removes the envy.\n";
+    if (envy.empty()) {
+        std::cout << "No user envies another user.\n";
+    }
+    for (const Envy& record : envy) {
+        std::cout << users[record.user] << " envies " << users[record.other]
+                  << ": own utility ";
+        print_u128(std::cout, record.own);
+        std::cout << ", value of " << users[record.other] << "'s bundle ";
+        print_u128(std::cout, record.their);
+        std::cout << ".\n";
+        if (record.item < 0) {
+            std::cout << "  " << users[record.other]
+                      << "'s bundle is empty, so no item can be removed.\n";
+            continue;
+        }
+        std::cout << "  Remove " << (record.item + 1) << ": " << items[record.item]
+                  << ", worth ";
+        print_u128(std::cout, record.removed);
+        std::cout << " to " << users[record.user] << ". Value of the rest is ";
+        print_u128(std::cout, record.rest);
+        std::cout << ", which is " << (record.cleared ? "within" : "still above")
+                  << " " << users[record.user] << "'s utility.\n";
+    }
+    const bool ef = envy.empty();
+    bool ef1 = true;
+    for (const Envy& record : envy) {
+        if (!record.cleared) {
+            ef1 = false;
+        }
+    }
+    std::cout << "Envy-free (EF): " << (ef ? "yes" : "no") << '\n';
+    std::cout << "EF1: " << (ef1 ? "yes" : "no") << '\n';
+    if (!check_pareto) {
+        std::cout << "Pareto optimal: not checked. " << skip_reason << '\n';
+        return;
+    }
+    const ParetoResult pareto = search_pareto(valuations, assignment);
+    if (pareto.optimal) {
+        std::cout << "Pareto optimal: yes\n";
+        std::cout << "Allocations compared: " << pareto.compared << '\n';
+        return;
+    }
+    std::cout << "Pareto optimal: no\n";
+    std::cout << "A better assignment exists:\n";
+    print_bundle_lines(users, items, pareto.assignment, pareto.utilities);
+}
+
 void print_result(const std::vector<std::string>& users,
                   const std::vector<std::string>& items,
+                  const std::vector<std::vector<uint64_t>>& valuations,
                   const Outcome& outcome,
-                  const std::string& title) {
+                  const std::string& title,
+                  bool check_pareto,
+                  const std::string& skip_reason) {
     std::cout << "\n===== " << title << " =====\n";
     std::vector<std::vector<int>> bundles(users.size());
     for (std::size_t item = 0; item < outcome.assignment.size(); ++item) {
@@ -445,7 +668,8 @@ void print_result(const std::vector<std::string>& users,
     std::cout.setf(std::ios::fixed);
     std::cout.precision(3);
     std::cout << "Time: " << outcome.elapsed_ms << " ms\n";
-    std::cout << "For non-negative additive valuations, this allocation is EF1 and Pareto optimal.\n";
+    print_fairness(users, items, valuations, outcome.assignment, check_pareto, skip_reason);
+    std::cout << "For non-negative additive valuations, every MNW allocation is EF1 and Pareto optimal.\n";
 }
 
 void print_benchmark_instance(const std::vector<std::string>& users,
@@ -471,9 +695,86 @@ void run_benchmark() {
     const std::vector<std::vector<uint64_t>> valuations = benchmark_valuations();
     print_benchmark_instance(users, valuations);
     const Outcome full = timed_search(valuations, false);
-    print_result(users, items, full, "Benchmark: full enumeration");
+    print_result(users, items, valuations, full, "Benchmark: full enumeration", true, "");
     const Outcome pruned = timed_search(valuations, true);
-    print_result(users, items, pruned, "Benchmark: with pruning");
+    const bool same_allocation = full.assignment == pruned.assignment;
+    print_result(users, items, valuations, pruned, "Benchmark: with pruning", !same_allocation,
+                 same_allocation
+                     ? "The full enumeration already checked Pareto optimality for this allocation."
+                     : "");
+}
+
+void print_batch_outcome(const char* label, const Outcome& outcome) {
+    std::cout << label << "_assignment";
+    for (int owner : outcome.assignment) {
+        std::cout << ' ' << owner;
+    }
+    std::cout << '\n' << label << "_utilities";
+    for (u128 utility : outcome.utilities) {
+        std::cout << ' ';
+        print_u128(std::cout, utility);
+    }
+    std::cout << '\n' << label << "_count " << outcome.positive << '\n';
+    std::cout << label << "_product ";
+    print_u128(std::cout, outcome.product);
+    std::cout << '\n' << label << "_nodes " << outcome.nodes << '\n';
+}
+
+void run_batch() {
+    std::string line;
+    if (!std::getline(std::cin, line)) {
+        fail("Unexpected end of input.");
+    }
+    std::istringstream header(line);
+    long long user_count_raw = 0;
+    long long item_count_raw = 0;
+    if (!(header >> user_count_raw >> item_count_raw)) {
+        fail("Batch header must be two positive integers.");
+    }
+    std::string extra;
+    if (header >> extra) {
+        fail("Batch header must be two positive integers.");
+    }
+    // The form stays at 12 items. The 8-by-32 example is larger so the search
+    // can run until the page stops it and shows the approximation.
+    if (user_count_raw < 1 || item_count_raw < 1 || user_count_raw > 8 || item_count_raw > 32) {
+        fail("Batch instance is too large.");
+    }
+    const int user_count = static_cast<int>(user_count_raw);
+    const int item_count = static_cast<int>(item_count_raw);
+    std::vector<std::vector<uint64_t>> valuations(
+        static_cast<std::size_t>(user_count), std::vector<uint64_t>(static_cast<std::size_t>(item_count)));
+    for (int user = 0; user < user_count; ++user) {
+        if (!std::getline(std::cin, line)) {
+            fail("Unexpected end of input.");
+        }
+        std::istringstream row(line);
+        for (int item = 0; item < item_count; ++item) {
+            std::string token;
+            if (!(row >> token)) {
+                fail("Each row needs one value per item.");
+            }
+            uint64_t value = 0;
+            if (!parse_u64(token, value)) {
+                fail("Values must be non-negative integers up to 2^64 - 1.");
+            }
+            valuations[static_cast<std::size_t>(user)][static_cast<std::size_t>(item)] = value;
+        }
+        if (row >> extra) {
+            fail("A row has too many values.");
+        }
+    }
+    std::cout << "greedy_assignment";
+    for (int owner : greedy_assignment(valuations)) {
+        std::cout << ' ' << owner;
+    }
+    std::cout << '\n';
+    print_batch_outcome("pruned", timed_search(valuations, true));
+    if (allocation_is_large(static_cast<std::size_t>(user_count), static_cast<std::size_t>(item_count))) {
+        std::cout << "full_skipped 1\n";
+        return;
+    }
+    print_batch_outcome("full", timed_search(valuations, false));
 }
 
 }  // namespace
@@ -484,17 +785,24 @@ int main(int argc, char** argv) {
         run_benchmark();
         return 0;
     }
+    if (argc == 2 && std::string(argv[1]) == "--batch") {
+        run_batch();
+        return 0;
+    }
     if (argc != 1) {
-        fail("Usage: mnw [--benchmark]");
+        fail("Usage: mnw [--benchmark | --batch]");
     }
     const std::vector<std::string> users = read_users();
     const std::vector<std::string> items = read_items();
     print_item_list(items);
     const std::vector<std::vector<uint64_t>> valuations = read_valuations(users, items);
-    if (allocation_is_large(users.size(), items.size())) {
+    const bool large = allocation_is_large(users.size(), items.size());
+    if (large) {
         std::cout << "This instance is large. The search may take a long time.\n";
+        std::cout << "Pareto optimality will not be checked by enumerating allocations.\n";
     }
     const Outcome outcome = timed_search(valuations, true);
-    print_result(users, items, outcome, "MNW allocation");
+    print_result(users, items, valuations, outcome, "MNW allocation", !large,
+                 large ? "This instance has more than 5000000 allocations." : "");
     return 0;
 }
