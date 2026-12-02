@@ -10,8 +10,13 @@ const LINKS = [
   { href: "/rr", label: "Round-robin" },
 ];
 
+function currentPath(pathname) {
+  if (!pathname || pathname === "/") return "/";
+  return pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+}
+
 export function Nav() {
-  const pathname = usePathname();
+  const pathname = currentPath(usePathname());
   return (
     <nav className="site-nav" aria-label="Pages">
       <span className="nav-brand">Fair division</span>
